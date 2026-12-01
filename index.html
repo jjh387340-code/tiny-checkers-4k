@@ -1,62 +1,39 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
-<title>4KB 跳棋 · 实战回放</title>
+<title>4KB 跳棋</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#f8f2e7,#eee3cf);color:#3a2f25;font:16px system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;min-height:100vh}
-.card{max-width:520px;margin:0 auto;padding:18px 14px 28px}
-h1{font-size:20px;margin:8px 0 4px;letter-spacing:.01em}
-.sub{margin:0 0 14px;color:#8a7a63;font-size:13.5px}
-#bd{position:relative;width:min(92vw,460px);aspect-ratio:1;margin:0 auto;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:repeat(8,1fr);background:#f0d9b5;transition:opacity .3s ease;box-shadow:0 14px 34px rgba(58,42,20,.28),0 2px 8px rgba(58,42,20,.18),inset 0 0 0 1px rgba(58,42,20,.25)}
-.d{background:linear-gradient(135deg,#bd8f68,#a87a52)}
-#bd i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
-.hl{position:absolute;left:0;top:0;width:12.5%;height:12.5%;border-radius:4px;background:rgba(247,201,72,.5);box-shadow:inset 0 0 0 2px rgba(247,201,72,.85);opacity:0;z-index:1;transition:transform .45s cubic-bezier(.22,.61,.36,1),opacity .3s ease}
-.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;border-radius:50%;z-index:2;transition:transform .45s cubic-bezier(.22,.61,.36,1),opacity .35s ease,box-shadow .25s ease}
-.b{background:radial-gradient(circle at 35% 28%,#6b6b6b 0%,#2b2b2b 45%,#0d0d0d 100%)}
-.w{background:radial-gradient(circle at 35% 28%,#fffef9 0%,#f3ead2 55%,#d9cba6 100%)}
-.b,.w{box-shadow:0 3px 7px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.35)}
-.k{box-shadow:0 3px 7px rgba(0,0,0,.45),inset 0 0 0 3px #f7c948,0 0 12px rgba(247,201,72,.55)}
+body{margin:0;background:#faf6ef;color:#3a2f25;font:16px system-ui;text-align:center}
+h1{font-size:19px;margin:16px 0 12px}
+#bd{position:relative;width:min(92vw,460px);aspect-ratio:1;margin:0 auto;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:repeat(8,1fr);background:#f0d9b5;transition:opacity .3s}
+.d{background:#b58863}
+.pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;border-radius:50%;transition:.45s,.35s}
+.b{background:radial-gradient(at 35% 30%,#666,#111)}
+.w{background:radial-gradient(at 35% 30%,#fffdf6,#e6dcc2)}
+.b,.w{box-shadow:0 2px 5px #0007}
+.k{box-shadow:0 2px 5px #0007,inset 0 0 0 3px #f7c948}
 .c{opacity:0}
-#pg{width:min(92vw,460px);height:6px;margin:14px auto 0;border-radius:99px;background:rgba(58,42,20,.14);overflow:hidden}
-#pf{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#c98a3d,#f7c948);transition:width .45s cubic-bezier(.22,.61,.36,1)}
-#st{transition:opacity .25s ease,transform .25s ease;min-height:1.5em;margin:10px 0 4px;font-weight:600;font-variant-numeric:tabular-nums}
-#st.swap{opacity:0;transform:translateY(4px)}
-.btns{display:flex;justify-content:center;gap:8px}
-button{padding:10px 18px;margin:12px 0 4px;border-radius:99px;border:1px solid #d8cbb2;background:#fff;color:#3a2f25;font-size:16px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease,background .18s ease}
-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(58,42,20,.18)}
-button:active:not(:disabled){transform:scale(.96)}
+#st{transition:opacity .25s;min-height:1.5em;margin:10px 0 8px;font-weight:600}
+button{padding:9px 15px;margin:12px 4px 20px;border-radius:9em;border:1px solid #d8cbb2;background:#fff;font-size:15px;cursor:pointer;transition:.2s}
 button:disabled{opacity:.35;pointer-events:none}
-.foot{margin:14px 0 0;color:#8a7a63;font-size:12.5px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
-<div class=card>
-<h1>4KB 跳棋 · 实战回放</h1>
-<p class=sub>引擎赢下的 31 手对局 · 黑方胜 · 空格播放 / → 单步</p>
+<h1>4KB 跳棋</h1>
 <div id=bd></div>
-<div id=pg><i id=pf></i></div>
 <div id=st>开局 · 黑方行棋</div>
-<div class=btns>
-<button id=rw aria-label="回到开局" title="回到开局">⏮</button>
-<button id=pp aria-label="播放或暂停" title="播放 / 暂停">▶</button>
-<button id=nx aria-label="下一步" title="下一步">▶|</button>
-</div>
-<p class=foot>金色光环为升王 · 金色格子为上一步的起点和落点</p>
-</div>
+<button id=rw>⏮</button><button id=pp>▶</button><button id=nx>▶|</button>
 <script>
-let P=[],H=[],i=0,t=0;
+let P=[],i=0,t=0;
 const G="g3h4 b6c5 c3b4 a7b6 b4a5 d6e5 f2g3 b8a7 e3d4 c5e3 d2f4d6b8 f6g5 a5c7 d8b6 h4f6d8 b6a5 b8c7 a7b6 a3b4 a5c3 c7a5 f8e7 d8f6 g7e5 b2d4f6 h8g7 f6h8 h6g5 a1b2 g5h4 e1f2";
 const M=G.split(" ");
 const F=x=>x.charCodeAt(0)-97,R=x=>+x[1]-1;
 function p(e,s){e.style.transform=`translate(${e.f*100}%,${(7-e.r)*100}%)${s||""}`}
 for(let s=0;s<64;s++){let x=document.createElement("i");if((s>>3^s)&1)x.className="d";bd.appendChild(x)}
-function it(){P.forEach(e=>e.remove());H.forEach(e=>e.remove());P=[];H=[];for(let k=0;k<2;k++){let h=document.createElement("div");h.className="hl";bd.appendChild(h);H.push(h)}for(let s=0;s<32;s++){let r=s>>2,f=(s&3)*2+(r&1);if(r>2&&r<5)continue;let e=document.createElement("div");e.className="pc "+(r<3?"b":"w");e.c=r<3?0:1;e.f=f;e.r=r;e.a=1;p(e);bd.appendChild(e);P.push(e)}}
+function it(){P.forEach(e=>e.remove());P=[];for(let s=0;s<32;s++){let r=s>>2,f=(s&3)*2+(r&1);if(r>2&&r<5)continue;let e=document.createElement("div");e.className="pc "+(r<3?"b":"w");e.c=r<3?0:1;e.f=f;e.r=r;e.a=1;p(e);bd.appendChild(e);P.push(e)}}
 it();
 const A=(f,r)=>P.find(q=>q.a&&q.f==f&&q.r==r);
-function go(m){let q=m.match(/../g),o=A(F(q[0]),R(q[0]));for(let k=1;k<q.length;k++){let a=F(q[k-1]),c=R(q[k-1]),e=F(q[k]),h=R(q[k]);if(Math.abs(h-c)==2){let v=A((a+e)/2,(c+h)/2);if(v){v.a=0;v.classList.add("c");p(v," scale(.3)")}}}o.f=F(q[q.length-1]);o.r=R(q[q.length-1]);if((o.r==7&&!o.c)||(o.r==0&&o.c))o.classList.add("k");p(o);let hf={f:F(q[0]),r:R(q[0])},ht={f:o.f,r:o.r};[hf,ht].forEach((sq,k)=>{let h=H[k];h.f=sq.f;h.r=sq.r;p(h);h.style.opacity=1})}
-function sh(){st.classList.add("swap");setTimeout(()=>{st.textContent=i>=M.length?"终局 · 黑方胜":i===0?"开局 · 黑方行棋":`第 ${i}/${M.length} 手 · ${i%2?"白":"黑"}方行棋${i?" · 上手 "+M[i-1]:""}`;st.classList.remove("swap")},120);pf.style.width=(i/M.length*100)+"%";rw.disabled=!i;nx.disabled=i>=M.length}
+function go(m){let q=m.match(/../g),o=A(F(q[0]),R(q[0]));for(let k=1;k<q.length;k++){let a=F(q[k-1]),c=R(q[k-1]),e=F(q[k]),h=R(q[k]);if(Math.abs(h-c)==2){let v=A((a+e)/2,(c+h)/2);if(v){v.a=0;v.classList.add("c");p(v," scale(.3)")}}}o.f=F(q[q.length-1]);o.r=R(q[q.length-1]);if((o.r==7&&!o.c)||(o.r==0&&o.c))o.classList.add("k");p(o)}
+function sh(){st.style.opacity=0;setTimeout(()=>{st.textContent=i>=M.length?"终局 · 黑方胜":`第 ${i}/${M.length} 手 · ${i%2?"白":"黑"}方行棋${i?" · 上手 "+M[i-1]:""}`;st.style.opacity=1},99);rw.disabled=!i;nx.disabled=i>=M.length}
 function fw(){if(i>=M.length)return 0;go(M[i]);i++;sh();return 1}
 function pl(){if(t){clearInterval(t);t=0;pp.textContent="▶"}else{t=setInterval(()=>{if(!fw())pl()},650);pp.textContent="⏸"}}
-rw.onclick=()=>{if(t)pl();bd.style.opacity=0;setTimeout(()=>{it();i=0;sh();bd.style.opacity=1},300)};
+rw.onclick=()=>{bd.style.opacity=0;setTimeout(()=>{it();i=0;sh();bd.style.opacity=1},300)};
 nx.onclick=fw;pp.onclick=pl;
-window.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();pl()}else if(e.code==="ArrowRight"){e.preventDefault();fw()}});
 sh();
 </script>
